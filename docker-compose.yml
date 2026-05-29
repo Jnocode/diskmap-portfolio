@@ -16,4 +16,6 @@ services:
       - NODE_ENV=production
       # 設定容器啟動時的預設載入目錄
       - DEFAULT_PATH=/data
+      # 容器環境為無 UI Headless，停用啟動時開啟瀏覽器
+      - AUTO_OPEN_BROWSER=false
     restart: unless-stopped

@@ -959,10 +959,42 @@ app.use((err, req, res, next) => {
     res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
     console.log(`DiskMap Portfolio Server is running at http://localhost:${PORT}`);
     console.log(`  GZIP:     ✅ enabled`);
     console.log(`  LRU Cache: ✅ ${MAX_CACHE_SIZE} slots`);
     console.log(`  Security:  ✅ Headers set`);
     console.log(`  Rate Limit: ✅ ${RATE_MAX_REQUESTS} req / ${RATE_WINDOW_MS/1000}s`);
+
+    // Automatically open the default web browser on launch (Unless disabled via ENV, e.g., in Docker)
+    if (process.env.AUTO_OPEN_BROWSER !== 'false') {
+        const url = `http://localhost:${PORT}`;
+        const platform = process.platform;
+        try {
+            if (platform === 'win32') {
+                exec(`start "" "${url}"`);
+            } else if (platform === 'darwin') {
+                exec(`open "${url}"`);
+            } else if (platform === 'linux' && !fs.existsSync('/.dockerenv')) {
+                exec(`xdg-open "${url}"`);
+            }
+        } catch (openErr) {
+            // Silently fail if launcher command not found
+        }
+    }
+});
+
+// Capture startup errors, especially port conflict (EADDRINUSE)
+server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+        console.error(`\n=============================================================`);
+        console.error(`⚠️  [Port Conflict] Port ${PORT} is already in use!`);
+        console.error(`💡  DiskMap Portfolio is likely already running in the background.`);
+        console.error(`👉  Please open your browser directly and visit: http://localhost:${PORT}`);
+        console.error(`=============================================================\n`);
+        process.exit(0); // Exit gracefully instead of throwing ugly stack trace
+    } else {
+        console.error("Server startup error:", err);
+        process.exit(1);
+    }
 });
