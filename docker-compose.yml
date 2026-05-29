@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  diskmap-portfolio:
+    build: .
+    container_name: diskmap-portfolio
+    ports:
+      - "3000:3000"
+    volumes:
+      # 掛載你想讀取的本地目錄到容器中，並將其設定為 DEFAULT_PATH
+      # Windows 範例: - d:\Workspace:/data
+      # Linux/macOS 範例: - /home/user/documents:/data
+      - d:\Workspace:/data
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      # 設定容器啟動時的預設載入目錄
+      - DEFAULT_PATH=/data
+    restart: unless-stopped

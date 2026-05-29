@@ -202,7 +202,7 @@ initExplanationMap();
 
 // API: Get children files/directories of a path, matching with their explanations
 app.get('/api/assets', (req, res) => {
-    let targetPath = req.query.path || 'D:\\Workspace';
+    let targetPath = req.query.path || process.env.DEFAULT_PATH || 'D:\\Workspace';
     
     // Safety check: resolve path to prevent path traversal
     targetPath = path.normalize(targetPath);
@@ -869,20 +869,26 @@ app.post('/api/readme', (req, res) => {
     
     targetPath = path.normalize(targetPath);
     
-    // Safety check: Prevents directory traversal and restricts writing to D:\, W:\, X:\
-    // Safety check: Prevents directory traversal and dynamically restricts writing to any active system drive letter (A-Z)
-    const targetDrive = targetPath.substring(0, 3); // e.g. "D:\"
-    let isAllowedDrive = false;
+    // Safety check: Prevents directory traversal and dynamically restricts writing
+    let isAllowedPath = false;
     try {
-        if (targetDrive.match(/^[A-Z]:\\$/i) && fs.existsSync(targetDrive)) {
-            isAllowedDrive = true;
+        if (process.platform === 'win32') {
+            const targetDrive = targetPath.substring(0, 3); // e.g. "D:\"
+            if (targetDrive.match(/^[A-Z]:\\$/i) && fs.existsSync(targetDrive)) {
+                isAllowedPath = true;
+            }
+        } else {
+            // Linux/macOS (Docker): Ensure it is a valid absolute path
+            if (path.isAbsolute(targetPath)) {
+                isAllowedPath = true;
+            }
         }
     } catch (e) {
         // Skip
     }
     
-    if (!isAllowedDrive) {
-        return res.status(403).json({ error: 'Forbidden: Path must belong to a valid active local or network drive' });
+    if (!isAllowedPath) {
+        return res.status(403).json({ error: 'Forbidden: Path must belong to a valid active local drive or absolute path' });
     }
     
     // Additional path safety: Ensure the path points to a Markdown file
