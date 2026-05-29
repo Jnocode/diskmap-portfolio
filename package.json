@@ -1,0 +1,25 @@
+{
+  "name": "diskmap-portfolio",
+  "version": "1.0.0",
+  "description": "Local Disk Asset Navigator & Resume Console",
+  "main": "server.js",
+  "bin": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:bin": "pkg . --targets node18-win-x64 --output dist/diskmap-portfolio.exe"
+  },
+  "dependencies": {
+    "compression": "^1.8.1",
+    "express": "^4.19.2",
+    "officeparser": "^7.1.0"
+  },
+  "pkg": {
+    "assets": [
+      "public/**/*",
+      "node_modules/fflate/**/*",
+      "node_modules/officeparser/**/*"
+    ]
+  },
+  "author": "Jun",
+  "license": "ISC"
+}

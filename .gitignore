@@ -1,0 +1,34 @@
+# Node.js dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Standalone builds (large binaries, should be on GitHub Releases instead of repo)
+dist/
+
+# OS-specific temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs and editors configurations
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# AI Agents specific caches
+.gemini/
+.openclaw/
+.hermes/
+artifacts/
+
+# Local Environment secrets
+.env
+.env.local
+.env.*.local

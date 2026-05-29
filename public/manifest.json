@@ -1,0 +1,16 @@
+{
+  "name": "DiskMap Portfolio",
+  "short_name": "DiskMap",
+  "description": "磁碟資產與履歷控制台 — 全碟穿透搜尋、README 管理、檔案瀏覽",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0b0d",
+  "theme_color": "#00f2fe",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

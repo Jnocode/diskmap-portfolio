@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DiskMap Portfolio — 磁碟資產與履歷控制台。全碼穿透搜尋、README 管理、檔案瀏覽。">
+    <meta name="theme-color" content="#00f2fe">
+    <title>DiskMap Portfolio — 磁碟資產與履歷控制台</title>
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Highlight.js for Syntax Highlighting in Markdown -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Markdown-It Renderer CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 1. LEFT SIDEBAR: Navigation & Search -->
+        <aside class="sidebar">
+            <div class="brand-section">
+                <div class="logo">
+                    <i class="fa-solid fa-compass-drafting logo-icon"></i>
+                    <span class="brand-name">DiskMap</span>
+                </div>
+                <span class="badge">Portfolio v1.0</span>
+            </div>
+
+            <!-- Search Area -->
+            <div class="search-container">
+                <div class="search-box">
+                    <button id="searchBtn" class="search-box-btn" title="開始搜尋">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                    <input type="text" id="searchInput" placeholder="搜尋全碼說明或檔案... (Ctrl+K)">
+                </div>
+                <!-- Search History Tags -->
+                <div class="search-history-container" id="searchHistoryContainer" style="display: none;"></div>
+                <!-- Advanced Search Filters -->
+                <div class="advanced-search-wrap">
+                    <button class="adv-toggle-btn" id="advSearchToggle">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>全文檢索篩選器</span>
+                        <i class="fa-solid fa-chevron-down toggle-arrow"></i>
+                    </button>
+                    <div class="adv-filter-panel" id="advFilterPanel" style="display: none;">
+                        <div class="filter-title">啟用檔案內文檢索：</div>
+                        <div class="checkbox-grid">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" class="ext-checkbox" value="md" checked>
+                                <span class="checkmark"></span>
+                                <span class="label-text">.md 說明書</span>
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" class="ext-checkbox" value="txt">
+                                <span class="checkmark"></span>
+                                <span class="label-text">.txt 文字</span>
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" class="ext-checkbox" value="js,ts">
+                                <span class="checkmark"></span>
+                                <span class="label-text">.js/.ts 代碼</span>
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" class="ext-checkbox" value="py">
+                                <span class="checkmark"></span>
+                                <span class="label-text">.py 腳本</span>
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" class="ext-checkbox" value="json,yaml,yml">
+                                <span class="checkmark"></span>
+                                <span class="label-text">.json/.yaml</span>
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" class="ext-checkbox" value="html,css">
+                                <span class="checkmark"></span>
+                                <span class="label-text">.html/.css</span>
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" class="ext-checkbox" value="pdf">
+                                <span class="checkmark"></span>
+                                <span class="label-text">.pdf 文檔</span>
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" class="ext-checkbox" value="docx,odt,rtf">
+                                <span class="checkmark"></span>
+                                <span class="label-text">.docx/.odt/.rtf</span>
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" class="ext-checkbox" value="xlsx,ods">
+                                <span class="checkmark"></span>
+                                <span class="label-text">.xlsx/.ods</span>
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" class="ext-checkbox" value="pptx,odp">
+                                <span class="checkmark"></span>
+                                <span class="label-text">.pptx/.odp</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disk Drive Nav -->
+            <div class="nav-section">
+                <h3 class="section-title">本機與網路磁碟</h3>
+                <nav class="disk-nav" id="diskNavContainer">
+                    <!-- 動態磁碟槽列表將由 JavaScript 載入並渲染於此 -->
+                </nav>
+            </div>
+
+            <!-- Quick Information -->
+            <div class="system-status">
+                <div class="status-header">
+                    <span>中控系統狀態</span>
+                    <span class="status-dot online"></span>
+                </div>
+                <div class="status-item">
+                    <span class="label">本機伺服器:</span>
+                    <span class="val">http://localhost:3000</span>
+                </div>
+                <button class="reload-btn" id="reloadBtn">
+                    <i class="fa-solid fa-rotate"></i> 重載 Markdown 說明書
+                </button>
+            </div>
+        </aside>
+
+        <!-- 2. CENTRAL CONTENT: Explorer & Breadcrumbs -->
+        <main class="main-content">
+            <!-- Top Navbar / Breadcrumbs -->
+            <header class="top-bar">
+                <!-- Smooth Search Progress Bar -->
+                <div class="search-progress-bar-wrap" id="searchProgressBarWrap" style="display: none;">
+                    <div class="search-progress-bar" id="searchProgressBar"></div>
+                </div>
+                <div class="breadcrumbs-container" id="breadcrumbs">
+                    <!-- Dynamic breadcrumbs go here -->
+                </div>
+                <div class="actions">
+                    <button class="action-btn glow-btn" id="openExplorerBtn">
+                        <i class="fa-regular fa-folder-open"></i> 在檔案總管中開啟
+                    </button>
+                </div>
+            </header>
+
+            <!-- Explorer Wrapper -->
+            <div class="explorer-container">
+                <!-- Directory Title & Decription -->
+                <div class="dir-header-card">
+                    <div class="dir-title-row">
+                        <h1 class="dir-title" id="currentDirTitle">Workspace</h1>
+                        <span class="path-badge" id="currentFullPath">D:\Workspace</span>
+                    </div>
+                    <p class="dir-description" id="currentDirDesc">💻 個人核心工作區，採用三位數類別規範（三層架構）。</p>
+                </div>
+
+                <!-- Explorer Content Grid -->
+                <div class="explorer-grid">
+                    <!-- Search Results Title (Hidden by default) -->
+                    <div class="search-results-header" id="searchResultsHeader" style="display: none;">
+                        <h2>搜尋結果</h2>
+                        <button class="clear-search-btn" id="clearSearchBtn">清除搜尋</button>
+                    </div>
+
+                    <!-- Items Container -->
+                    <div class="items-grid" id="itemsGrid">
+                        <!-- Dynamic items (folders/files) cards go here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. RIGHT PANEL: Resume / Readme Details -->
+        <section class="detail-panel" id="detailPanel">
+            <div class="panel-header">
+                <i class="fa-regular fa-file-lines panel-icon"></i>
+                <h2>專案履歷與紀錄 (README)</h2>
+                <div class="panel-actions" id="panelActions" style="display: none; margin-left: auto; display: flex; gap: 8px;">
+                    <button class="panel-action-btn" id="editReadmeBtn" title="編輯此說明文件"><i class="fa-solid fa-pen-to-square"></i></button>
+                    <button class="panel-action-btn success" id="saveReadmeBtn" title="儲存" style="display: none;"><i class="fa-solid fa-floppy-disk"></i> 儲存</button>
+                    <button class="panel-action-btn danger" id="cancelReadmeBtn" title="取消" style="display: none;"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            
+            <div class="panel-content" id="panelContent">
+                <!-- Preview Mode Container -->
+                <div id="readmeView" class="markdown-view">
+                    <!-- Empty State -->
+                    <div class="empty-state">
+                        <div class="empty-icon-wrap">
+                            <i class="fa-solid fa-scroll"></i>
+                        </div>
+                        <h3>尚未點選專案</h3>
+                        <p>請在左側點選含有 README 的資料夾，即可在此查看您在該專案中所累積的中文履歷與紀錄。</p>
+                    </div>
+                </div>
+                
+                <!-- Edit Mode Container -->
+                <div id="readmeEditor" class="markdown-editor" style="display: none; height: 100%;">
+                    <textarea id="readmeTextarea" placeholder="在此輸入 Markdown 內容..."></textarea>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script src="app.js?v=20260529c"></script>
+    
+    <!-- Right-Click Context Menu Container -->
+    <div class="context-menu" id="contextMenu" style="display: none;"></div>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(reg => {
+                    console.log('[PWA] Service Worker registered:', reg.scope);
+                }).catch(err => {
+                    console.warn('[PWA] Service Worker registration failed:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
