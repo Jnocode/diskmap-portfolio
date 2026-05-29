@@ -202,7 +202,15 @@ initExplanationMap();
 
 // API: Get children files/directories of a path, matching with their explanations
 app.get('/api/assets', (req, res) => {
-    let targetPath = req.query.path || process.env.DEFAULT_PATH || 'D:\\Workspace';
+    let targetPath = req.query.path || process.env.DEFAULT_PATH;
+    if (!targetPath) {
+        // Dynamic Fallback check to avoid hardcoding crashes on other systems
+        if (fs.existsSync('D:\\Workspace')) {
+            targetPath = 'D:\\Workspace';
+        } else {
+            targetPath = process.cwd(); // 100% guaranteed to exist on any machine
+        }
+    }
     
     // Safety check: resolve path to prevent path traversal
     targetPath = path.normalize(targetPath);

@@ -4,7 +4,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     // Current state
-    let currentPath = 'D:\\Workspace';
+    let currentPath = '';
     let isSearching = false;
     let activeReadmePath = '';
     let activeReadmeContent = '';
@@ -171,10 +171,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Automatically try to load README.md for this directory
                 loadReadme(currentPath);
             } else {
-                alert(`Error loading directory: ${data.error}`);
+                let errorMsg = data.error || '未知錯誤';
+                if (errorMsg === 'Path does not exist') {
+                    errorMsg = '路徑不存在。如果此磁碟為虛擬/雲端磁碟（如 Google Drive / OneDrive），請先確認其客戶端是否已啟動並連線，或是路徑是否正確。';
+                }
+                alert(`載入目錄失敗：\n${errorMsg}`);
             }
         } catch (err) {
             console.error('Error loading directory:', err);
+            alert(`載入目錄失敗：系統連線異常`);
         }
     }
 
