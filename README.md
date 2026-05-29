@@ -5,6 +5,10 @@
 </p>
 
 <p align="center">
+  <img src="public/screenshot.png" width="100%" alt="DiskMap Portfolio UI Screenshot">
+</p>
+
+<p align="center">
   <strong>一款專為開發者、創作者與數位游牧民打造的極致霓虹科技風 —— 本機磁碟資產導覽、Wiki 知識庫與履歷中控台。</strong>
 </p>
 
